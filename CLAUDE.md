@@ -1,0 +1,1 @@
+- Think in a OOP design whenever you can
