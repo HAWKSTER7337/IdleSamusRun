@@ -39,7 +39,7 @@ class AnimationController: ObservableObject {
         loadAnimations()
     }
 
-    // MARK: - Loading
+   // MARK: - Loading
 
     private func loadAnimations() {
         // Load only the animations we're using for now

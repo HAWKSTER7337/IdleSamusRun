@@ -38,7 +38,7 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         )
 
         window.contentView = NSHostingView(rootView: contentView)
-        window.title = "Jumper"
+        window.title = "Samus Adventure"
         window.level = .floating // Always on top
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         window.isMovableByWindowBackground = true

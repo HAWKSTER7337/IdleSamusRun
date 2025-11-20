@@ -7,6 +7,20 @@ struct Obstacle: Identifiable {
     var jumpedFor: Bool = false
     var collisionChecked: Bool = false
     var hitObstacle: Bool = false
+
+    // Animation
+    var animation: SpriteAnimation
+
+    init(xPosition: CGFloat, height: CGFloat) {
+        self.xPosition = xPosition
+        self.height = height
+        // Create animation instance for this obstacle
+        self.animation = SpriteAnimation(
+            folderName: "pillarAnimation",
+            framesPerImage: 4,
+            shouldLoop: true
+        )
+    }
 }
 
 struct ContentView: View {
@@ -22,7 +36,7 @@ struct ContentView: View {
         windowWidth: 200,
         windowHeight: 150,
         obstacleSpeed: 3.2,
-        obstacleWidth: 15,
+        obstacleWidth: 30,  
         minObstacleHeight: 8,
         maxObstacleHeight: 75
     )
@@ -34,7 +48,15 @@ struct ContentView: View {
         GeometryReader { geometry in
             ZStack {
                 // Background
-                Color.black.opacity(0.1)
+                if let backgroundImage = loadBackgroundImage() {
+                    Image(nsImage: backgroundImage)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: gameScene.windowWidth, height: gameScene.windowHeight)
+                        .clipped()
+                } else {
+                    Color.black.opacity(0.1)
+                }
 
                 VStack(spacing: 0) {
                     // Stats display
@@ -64,15 +86,31 @@ struct ContentView: View {
 
                     // Game area
                     ZStack(alignment: .bottom) {
-                        // Obstacles
+                        // Obstacles (animated pillars)
                         ForEach(gameScene.obstacles) { obstacle in
-                            Rectangle()
-                                .fill(Color.red)
-                                .frame(width: gameScene.obstacleWidth, height: obstacle.height)
-                                .position(
-                                    x: obstacle.xPosition,
-                                    y: gameScene.windowHeight - 50 - obstacle.height / 2
-                                )
+                            Group {
+                                if let frameName = obstacle.animation.getCurrentFrame(),
+                                   let image = loadImage(named: frameName) {
+                                    Image(nsImage: image)
+                                        .resizable()
+                                        .scaledToFill()
+                                        .frame(width: gameScene.obstacleWidth, height: obstacle.height)
+                                        .clipped()
+                                        .position(
+                                            x: obstacle.xPosition,
+                                            y: gameScene.windowHeight - 50 - obstacle.height / 2
+                                        )
+                                } else {
+                                    // Fallback to rectangle if image fails to load
+                                    Rectangle()
+                                        .fill(Color.red)
+                                        .frame(width: gameScene.obstacleWidth, height: obstacle.height)
+                                        .position(
+                                            x: obstacle.xPosition,
+                                            y: gameScene.windowHeight - 50 - obstacle.height / 2
+                                        )
+                                }
+                            }
                         }
 
                         // Character (player sprite)
@@ -141,9 +179,34 @@ struct ContentView: View {
         }
 
         // Debug: Print why loading failed
-        print("⚠️ Failed to load image at path: \(named)")
+        print("Failed to load image at path: \(named)")
         print("   File exists: \(FileManager.default.fileExists(atPath: named))")
 
+        return nil
+    }
+
+    private func loadBackgroundImage() -> NSImage? {
+        // Try multiple paths to find the background image
+        var imagePaths: [String] = []
+
+        // Path 1: Check if Animations is in the bundle resources
+        if let resourcePath = Bundle.main.resourcePath {
+            imagePaths.append(resourcePath + "/Animations/Background.png")
+            imagePaths.append(resourcePath + "/Background.png")
+        }
+
+        // Path 2: Development/source path
+        imagePaths.append("/Users/hawkins/Code/idleMacGame/IdleMacGame/Animations/Background.png")
+
+        for path in imagePaths {
+            if FileManager.default.fileExists(atPath: path),
+               let image = NSImage(contentsOfFile: path) {
+                return image
+            }
+        }
+
+        print("Failed to load Background.png from any of the following paths:")
+        imagePaths.forEach { print("   - \($0)") }
         return nil
     }
 }

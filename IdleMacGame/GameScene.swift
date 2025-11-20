@@ -11,7 +11,7 @@ class GameScene: ObservableObject {
     // Game state
     @Published var obstacles: [Obstacle] = []
     @Published var points: Int = 0
-    @Published var hitPoints: Int = 1
+    @Published var hitPoints: Int = 3
     @Published var isDead: Bool = false
 
     // Health system
@@ -73,6 +73,9 @@ class GameScene: ObservableObject {
         for index in obstacles.indices {
             obstacles[index].xPosition -= obstacleSpeed
 
+            // Update obstacle animation
+            obstacles[index].animation.update()
+
             let obstacle = obstacles[index]
 
             // Check if obstacle has passed off screen to the left
@@ -112,7 +115,7 @@ class GameScene: ObservableObject {
         if currentMilestone > lastMilestone && hitPoints < maxHP {
             hitPoints += 1
             lastHPGainedAtPoints = points
-            print("💚 HP gained! New HP: \(hitPoints)")
+            print("HP gained! New HP: \(hitPoints)")
         }
     }
 
@@ -120,7 +123,7 @@ class GameScene: ObservableObject {
         guard !isDead else { return }
 
         hitPoints -= 1
-        print("💔 Took damage! HP: \(hitPoints)")
+        print("Took damage! HP: \(hitPoints)")
 
         if hitPoints <= 0 {
             die()
@@ -131,7 +134,7 @@ class GameScene: ObservableObject {
         guard !isDead else { return }  // Prevent multiple death calls
 
         isDead = true
-        print("💀 Player died! Playing death animation...")
+        print("Player died! Playing death animation...")
 
         // Clear the purple tint
         player?.isFailed = false
@@ -152,7 +155,7 @@ class GameScene: ObservableObject {
     }
 
     private func resetGame() {
-        print("🔄 Resetting game...")
+        print("Resetting game...")
         points = 0
         hitPoints = startingHP
         lastHPGainedAtPoints = 0
